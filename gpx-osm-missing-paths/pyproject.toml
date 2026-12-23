@@ -45,7 +45,7 @@ build-backend = "hatchling.build"
 packages = ["src/gpx_osm_missing_paths"]
 
 [tool.hatch.build.targets.sdist]
-include = ["src/gpx_osm_missing_paths", "osm/*.poly", "docs", "README.md", "CLAUDE.md"]
+include = ["src/gpx_osm_missing_paths", "osm/*.poly", "docs", "README.md", "AGENTS.md"]
 
 [tool.ruff]
 line-length = 100

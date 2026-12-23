@@ -13,7 +13,6 @@ from config import DATA_DIR, OSM_EXTRACT, POIS_RAW
 from osm_context import parse_elevation
 from poi_rules import matches_poi, poi_display_name
 
-OSM_NS = {"osm": "http://www.openstreetmap.org/osm/0.6"}
 
 
 def parse_nodes(root: ET.Element) -> dict[str, tuple[float, float]]:

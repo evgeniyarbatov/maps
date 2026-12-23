@@ -65,29 +65,6 @@ def line_length_m(line: LineString) -> float:
     )
 
 
-def bearing_deg(lon1: float, lat1: float, lon2: float, lat2: float) -> float:
-    """Initial compass bearing in degrees [0, 360) from point 1 to point 2."""
-    phi1, phi2 = math.radians(lat1), math.radians(lat2)
-    dlambda = math.radians(lon2 - lon1)
-    x = math.sin(dlambda) * math.cos(phi2)
-    y = math.cos(phi1) * math.sin(phi2) - math.sin(phi1) * math.cos(phi2) * math.cos(dlambda)
-    return (math.degrees(math.atan2(x, y)) + 360.0) % 360.0
-
-
-def line_bearing_deg(line: LineString) -> float:
-    """Bearing of a LineString from its first to its last coordinate."""
-    coords = list(line.coords)
-    return bearing_deg(coords[0][0], coords[0][1], coords[-1][0], coords[-1][1])
-
-
-def bearing_diff_deg(a: float, b: float) -> float:
-    """Smallest absolute angle between two bearings, treating a path and its
-    reverse as the same direction (0-180 degrees)."""
-    diff = abs(a - b) % 360.0
-    diff = min(diff, 360.0 - diff)
-    return min(diff, 180.0 - diff) if diff > 90.0 else diff
-
-
 def utm_epsg_for(lon: float, lat: float) -> int:
     """Best-fit UTM EPSG code for a WGS84 point (used for meter-accurate ops)."""
     zone = int((lon + 180.0) // 6.0) + 1

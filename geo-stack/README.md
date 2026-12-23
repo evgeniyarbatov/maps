@@ -23,4 +23,4 @@ make stop
 
 Boundaries are in `polygons/`. Ho Chi Minh City is the merged province, so its graph is larger than the old city. Generated data lives in `~/Documents/data/geo-stack`. Rerunning `make setup` after the weekly cache refresh rebuilds only what changed. Then run `make run` to load the new data.
 
-Needs `dotfiles` at `~/gitRepo/dotfiles` for the shared OSM cache, and Docker via colima.
+Needs Docker via colima. Extracts are cached in `~/.cache/osm`.

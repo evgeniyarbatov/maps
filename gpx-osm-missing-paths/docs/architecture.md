@@ -3,7 +3,7 @@
 ## High-Level Data Flow
 
 ```
-~/.cache/osm/<country>-latest.osm.pbf     (dotfiles fetch-osm / launchd)
+~/.cache/osm/<country>-latest.osm.pbf     (make country)
    │
    ▼ make city  (osmium extract --polygon=osm/<city>.poly)
 $OSM_DIR/<city>.osm.pbf                   (default: ~/Documents/data/gpx-osm-missing-paths/osm/hcm.osm.pbf)
@@ -39,11 +39,11 @@ committed city boundary poly (`osm/*.poly`) stays in-repo.
 
 ## OSM source (shared cache — no project-local download)
 
-Country PBFs are **not** owned by this repo. They live under `~/.cache/osm`, refreshed weekly by launchd agent `com.arbatov.fetch-osm` (`dotfiles/bin/fetch-osm`) — a private helper repo of the author's. The `Makefile` includes `dotfiles/make/osm-country.mk` only if that repo is checked out at `~/gitRepo/dotfiles`; otherwise `make country` fails with the exact Geofabrik URL and cache path so anyone can fetch the PBF manually and proceed.
+Country PBFs live under `~/.cache/osm`, shared by every OSM folder in this repo. `make country` runs `bin/fetch-osm` through `make/osm-country.mk` at the repo root; it downloads a PBF only when it is missing or over 7 days old.
 
 | Layer | How | Path |
 |-------|-----|------|
-| Country | `make country` → `dotfiles/make/osm-country.mk` if present, else manual-download error | `$(OSM_CACHE_DIR)/vietnam-latest.osm.pbf` |
+| Country | `make country` | `$(OSM_CACHE_DIR)/vietnam-latest.osm.pbf` |
 | City | `make city` → `osmium extract --polygon=$(BOUNDARY_POLYGON)` | `$OSM_DIR/hcm.osm.pbf` (default) |
 | Per-cluster | `osmium extract --bbox` | `$CLUSTERS_DIR/{slug}/{slug}.osm` |
 
@@ -135,16 +135,16 @@ One-time export of named features from city PBF → `output/pois.*`. Rank by dis
 | Package management | uv | Fast, reproducible |
 | CLI | Typer + Rich | Type-safe, pleasant |
 | Geospatial | geopandas + shapely | Mature ecosystem |
-| Country OSM | dotfiles `fetch-osm` + `~/.cache/osm` | One shared refresh for all personal OSM tools |
+| Country OSM | `bin/fetch-osm` + `~/.cache/osm` | One shared download for every OSM folder |
 | City scope | osmium-tool `extract` + `.poly` | Single host tool, no unpackaged binary |
 | Local clips / tags | osmium-tool | Fast, standard |
 | Config | pydantic-settings + .env | Validated knobs |
 
 ## Non-Goals (for v1)
 
-- Second OSM download/mirror system (use dotfiles, or fetch the PBF manually per the `make country` error message)
+- Second OSM download/mirror system (use `make country`)
 - Perfect automatic centerline from noisy traces
 - Full map-matching / direct OSM upload
 - Web UI
 
-See `README.md` and `CLAUDE.md` for operational guidelines.
+See `README.md` and `AGENTS.md` for operational guidelines.
