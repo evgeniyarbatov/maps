@@ -1,18 +1,18 @@
 # AGENTS.md
 
-Each top-level folder is an independent project. Work inside one folder; `cd <folder> && make help` lists its targets. If a folder has its own `CLAUDE.md`, read it first.
+Each top-level folder is an independent project. Work inside one folder; `cd <folder> && make help` lists its targets. If a folder has its own `AGENTS.md`, read it first.
 
 ## Hub setup
 
 - Python folders share one uv workspace: `uv sync --all-packages` at the root (or `make setup` in the folder).
-- Folders marked `osm-country` include `$(HOME)/gitRepo/dotfiles/make/osm-country.mk`; clone `dotfiles` to `~/gitRepo/dotfiles` first. The country extract is cached in `~/.cache/osm`; don't download Geofabrik inside a project.
+- Folders marked `osm-country` include `make/osm-country.mk`, which downloads the country extract into `~/.cache/osm` when it is missing or over 7 days old. Don't download Geofabrik inside a project.
 - OSM extracts, personal GPX and generated outputs are gitignored, and several folders write outside the repo (`DATA_ROOT`, default `~/Documents/data` or `~/data`).
 
 ## Needs
 
 | Tag | Meaning |
 |---|---|
-| `osm-country` | `dotfiles` cloned at `~/gitRepo/dotfiles` |
+| `osm-country` | Network and disk space for the first country download (`make country`) |
 | `osrm` | Local OSRM in Docker |
 | `overpass` | Local Overpass API in Docker |
 | `ollama` | Ollama on `localhost:11434` with the model named in the folder's config |
@@ -37,3 +37,16 @@ Each top-level folder is an independent project. Work inside one folder; `cd <fo
 
 - `gpx-courses`: `make clean-data` and `make clean-data-gpx` delete generated data.
 - `gpx-courses` binds OSRM on port 6000, the same port as OSRM stacks in route-lab and gpx-tools.
+
+## Design principles
+
+- **Work on anyone's traces.** Personal files, places and accounts stay out of code.
+- **Folders stand alone.** They share the map download in `make/osm-country.mk` and the uv workspace, nothing else.
+- **One country extract per machine**, cached in `~/.cache/osm` and clipped per city.
+
+## Before you finish a change
+
+- Search for functions, files, settings and dependencies the change left unused, and delete them. Don't comment code out.
+- In the same commit, correct whatever the change made wrong in `README.md`, `docs/` and this file. Fix stale lines you come across.
+- If the project's purpose or audience changed, rewrite the opening of `README.md` and this file, and propose a new GitHub description.
+- Run the tests. The `upkeep` workflow also fails on broken doc links, documented `make` targets that don't exist, and unused Python code.

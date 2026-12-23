@@ -15,9 +15,8 @@ def _expand(path: Path) -> Path:
 class Settings(BaseSettings):
     """All tunable paths and parameters (env / .env).
 
-    Country PBF is **not** downloaded by this project. It is expected under
-    ``OSM_CACHE_DIR`` (default ``~/.cache/osm``), populated by dotfiles
-    ``fetch-osm`` / launchd ``com.arbatov.fetch-osm``. City scope is a local
+    Country PBF is expected under ``OSM_CACHE_DIR`` (default ``~/.cache/osm``),
+    where ``make country`` downloads it. City scope is a local
     ``osmium extract`` clip of that PBF with ``BOUNDARY_POLYGON`` (default
     ``osm/hcm.poly``). Switch country via ``OSM_URL`` / ``OSM_COUNTRY_FILE``
     and city via ``BOUNDARY_POLYGON`` (any osmconvert ``.poly``).
@@ -29,7 +28,7 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    # Shared country cache (dotfiles)
+    # Shared country cache (filled by `make country`)
     osm_cache_dir: Path = Field(default=Path("~/.cache/osm"))
     osm_country_file: str = Field(default="vietnam-latest.osm.pbf")
     osm_url: str = Field(
@@ -119,11 +118,6 @@ class Settings(BaseSettings):
     def city_osm_pbf(self) -> Path:
         """Clipped city extract produced by ``make city``."""
         return (self.osm_dir / f"{self.city_slug}.osm.pbf").resolve()
-
-    @property
-    def city_osm_xml(self) -> Path:
-        """XML twin of the city extract (optional; osmium cat)."""
-        return (self.osm_dir / f"{self.city_slug}.osm").resolve()
 
     @property
     def gpx_data_repo_dir(self) -> Path:

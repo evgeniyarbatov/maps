@@ -6,7 +6,7 @@ clusters/
 output/
 .env
 
-# City OSM extracts (country PBF lives in ~/.cache/osm via dotfiles fetch-osm)
+# City OSM extracts (country PBF lives in ~/.cache/osm)
 osm/*.osm
 osm/*.osm.pbf
 osm/*-r*km.poly

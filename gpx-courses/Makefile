@@ -6,7 +6,7 @@ DATA_DIR  ?= $(DATA_ROOT)/$(REPO_NAME)
 GPX_DIR ?=
 NAME ?=
 
-# Set before the dotfiles include: osm-country.mk uses OSM_DIR ?=, so this earlier assignment wins.
+# Set before the osm-country.mk include: it uses OSM_DIR ?=, so this earlier assignment wins.
 OSM_DIR := $(DATA_DIR)/osm
 export OSM_DIR
 OSM_URL := https://download.geofabrik.de/asia/vietnam-latest.osm.pbf
@@ -16,22 +16,10 @@ wait-http = n=0; until curl -sg $(1) -o /dev/null "$(2)"; do \
 	n=$$((n+1)); [ $$n -lt 120 ] || { echo "Timed out waiting for $(2)" >&2; exit 1; }; sleep 5; \
 	done
 
-DOTFILES_MK := $(HOME)/gitRepo/dotfiles/make/osm-country.mk
 
 .DEFAULT_GOAL := help
 
-.PHONY: country osm-country-fetch
-
-ifneq ($(wildcard $(DOTFILES_MK)),)
-include $(DOTFILES_MK)
-else
-COUNTRY_OSM_FILE ?= $(notdir $(OSM_URL))
-
-country osm-country-fetch:
-	@echo "error: '$@' needs evgeniyarbatov/dotfiles (private helper); not found at $(DOTFILES_MK)." >&2
-	@echo "Fetch manually: download $(OSM_URL) into $(OSM_DIR)/$(COUNTRY_OSM_FILE), then retry." >&2
-	@exit 1
-endif
+include ../make/osm-country.mk
 
 .PHONY: \
 	setup brew-deps lock test \

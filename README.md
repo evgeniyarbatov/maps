@@ -46,8 +46,22 @@ GPX tracks, geotagged photos ──► gpx-map, photo-map ──► on the map
 
 ## Getting started
 
+`footway-loops` needs no GPX files of your own. It finds a running loop near a point (macOS or Linux with [uv](https://docs.astral.sh/uv/)):
+
+```bash
+git clone https://github.com/evgeniyarbatov/maps.git
+cd maps/footway-loops
+make run LOCATION=<lat>,<lon>
+```
+
+The first run downloads the Vietnam extract; set `OSM_URL` to another [Geofabrik](https://download.geofabrik.de/) extract for other countries.
+
 Per-folder run commands, dependencies and cautions for coding agents: [AGENTS.md](AGENTS.md).
 
 Each folder is a standalone project with its own Makefile; Python folders share one uv workspace (`uv sync --all-packages` at the root). OSM extracts and personal GPX files aren't committed: each folder's README says where to put them. `gpx-courses` needs Docker for local OSRM.
 
 Related live sites are kept as their own repos: [gpx-editor](https://github.com/evgeniyarbatov/gpx-editor) and [singapore-streets](https://github.com/evgeniyarbatov/singapore-streets).
+
+## License
+
+[MIT](LICENSE.md)

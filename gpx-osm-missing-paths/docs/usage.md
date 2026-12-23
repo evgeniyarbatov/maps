@@ -28,9 +28,9 @@ Copy `env.example` to `.env` and adjust. All are optional; defaults target HCMC.
 
 | Variable | Default | Meaning |
 |----------|---------|---------|
-| `OSM_CACHE_DIR` | `~/.cache/osm` | Where dotfiles `fetch-osm` stores country PBFs |
+| `OSM_CACHE_DIR` | `~/.cache/osm` | Where `make country` stores country PBFs |
 | `OSM_COUNTRY_FILE` | `vietnam-latest.osm.pbf` | Basename of the cached country PBF |
-| `OSM_URL` | Vietnam Geofabrik URL | Used by `make country` — passed to dotfiles `fetch-osm` if that private repo is present at `~/gitRepo/dotfiles`, otherwise printed as the manual download link |
+| `OSM_URL` | Vietnam Geofabrik URL | Extract that `make country` downloads |
 | `BOUNDARY_POLYGON` | `osm/hcm.poly` | City clip boundary (osmconvert `.poly`) |
 | `OSM_PBF_PATH` | unset | Explicit override; wins over the derived city clip |
 

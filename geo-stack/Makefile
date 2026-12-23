@@ -6,7 +6,7 @@ OSM_URL       := https://download.geofabrik.de/asia/vietnam-latest.osm.pbf
 SINGAPORE_URL := https://download.openstreetmap.fr/extracts/asia/singapore-latest.osm.pbf
 
 .DEFAULT_GOAL := help
-include $(HOME)/gitRepo/dotfiles/make/osm-country.mk
+include ../make/osm-country.mk
 
 CITIES    := hanoi hcmc singapore
 PROFILES  := foot bicycle
