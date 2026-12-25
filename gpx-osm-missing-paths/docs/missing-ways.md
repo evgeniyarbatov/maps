@@ -30,22 +30,22 @@ missing. This way set is extracted once per city PBF and cached at
 
 ## Per-cluster coverage check
 
-For each cluster's `representative_line` (the longest member segment, already in EPSG:4326):
+For all member segments of each cluster (read from `output/segments.parquet`, in EPSG:4326):
 
 1. **Project to local UTM** so all distances below are in meters, not degrees.
 2. **Bounding-box query** the cached OSM ways via spatial index, padded by
    `EXISTING_PATH_MATCH_BUFFER_M` (default 12m), to get only nearby candidates.
 3. **Buffer and union** those candidate ways by the same buffer distance, forming one
    "already-mapped corridor" polygon.
-4. **Coverage fraction** = the length of the representative line that falls inside that
-   corridor, divided by the line's total length.
+4. **Coverage fraction** = the summed length of the member segments that falls inside that
+   corridor, divided by their total length. Longer segments weigh more.
 
 ```
-representative_line  ────────────●═══════════════════●──────────
-                                  └── inside corridor ──┘
-osm way (buffered ±12m)     ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-                                  ↑
-                        coverage_fraction ≈ 0.55 → likely already mapped
+trace 1 (100 m)            ══════════════──────   70 m inside corridor
+trace 2 (100 m)            ════════────────────   40 m inside corridor
+osm way (buffered ±12m)    ░░░░░░░░░░░░░░
+
+coverage_fraction = (70 + 40) / (100 + 100) = 0.55 → likely already mapped
 ```
 
 A short buffer (12m) is intentional: it should only absorb GPS noise and minor line
@@ -90,10 +90,6 @@ All three live in `.env` (see `docs/usage.md`) and take effect on the next
 
 ## Known limitations
 
-- Coverage is computed against the **representative line only** (the single longest member
-  segment), not every trace in the cluster. A representative that happens to run along an
-  already-mapped section while the rest of the cluster covers new ground can under-report
-  how much is actually missing.
 - The path-like `highway` set is a heuristic, not a certainty — a way tagged `residential` that
   is genuinely a car street (not an alley) still counts as "existing", which can hide missing
   parallel footways that run alongside such roads.

@@ -8,7 +8,13 @@ from typer.testing import CliRunner
 
 from gpx_osm_missing_paths import cli, osm_extractor
 from gpx_osm_missing_paths.config import Settings
-from gpx_osm_missing_paths.models import Cluster, load_clusters_state, save_clusters_state
+from gpx_osm_missing_paths.gpx_processor import segments_to_geodataframe
+from gpx_osm_missing_paths.models import (
+    Cluster,
+    GPXSegment,
+    load_clusters_state,
+    save_clusters_state,
+)
 
 runner = CliRunner()
 
@@ -40,17 +46,32 @@ def test_fetch_gpx_rejects_partial_location_filter() -> None:
     assert "must be given together" in result.output
 
 
+def test_filter_missing_without_segments_fails_with_hint(
+    settings: Settings, make_cluster: Callable[..., Cluster]
+) -> None:
+    save_clusters_state(
+        settings.output_dir / cli.CLUSTERS_STATE_NAME, [make_cluster("c", 106.7000)]
+    )
+    result = runner.invoke(cli.app, ["filter-missing"])
+    assert result.exit_code == 1
+    assert "gpx-osm process" in " ".join(result.output.split())
+
+
 def test_only_missing_cluster_reaches_a_bundle(
-    settings: Settings, make_cluster: Callable[..., Cluster], monkeypatch: pytest.MonkeyPatch
+    settings: Settings,
+    make_cluster: Callable[..., Cluster],
+    make_segments: Callable[..., list[GPXSegment]],
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     state_path = settings.output_dir / cli.CLUSTERS_STATE_NAME
-    save_clusters_state(
-        state_path,
-        [
-            make_cluster("covered", 106.7000),
-            make_cluster("missing", 106.7200),
-            make_cluster("few", 106.7300, traces=1),
-        ],
+    clusters = [
+        make_cluster("covered", 106.7000),
+        make_cluster("missing", 106.7200),
+        make_cluster("few", 106.7300, traces=1),
+    ]
+    save_clusters_state(state_path, clusters)
+    segments_to_geodataframe(make_segments(*clusters)).to_parquet(
+        settings.output_dir / "segments.parquet"
     )
 
     # Stands in for the osmium command-line tool, which CI does not install.

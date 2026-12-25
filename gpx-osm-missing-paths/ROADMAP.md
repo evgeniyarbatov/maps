@@ -10,7 +10,6 @@ Goal: surface more real missing ways from a personal GPX collection, with fewer 
 
 ## 2. Sharper coverage check
 
-- Compute coverage across all member traces, not only the representative line.
 - Count pedestrian areas (`highway=pedestrian` + `area=yes`, park footway areas) as mapped.
 - Use a separate, tighter buffer for `residential`/`unclassified` roads so footways running beside them aren't hidden.
 - Flag partial matches (a way exists but the cluster extends past its end) as "extend way" bundles instead of dropping them.
