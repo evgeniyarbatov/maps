@@ -14,7 +14,6 @@ from osm_context import parse_elevation
 from poi_rules import matches_poi, poi_display_name
 
 
-
 def parse_nodes(root: ET.Element) -> dict[str, tuple[float, float]]:
     nodes: dict[str, tuple[float, float]] = {}
     for node in root.findall("node"):
