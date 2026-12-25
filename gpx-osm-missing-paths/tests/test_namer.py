@@ -3,7 +3,9 @@
 import json
 from collections.abc import Callable
 
+import geopandas as gpd
 import pytest
+from shapely.geometry import Point
 
 from gpx_osm_missing_paths.config import Settings
 from gpx_osm_missing_paths.models import Cluster, load_clusters_state
@@ -12,6 +14,7 @@ from gpx_osm_missing_paths.namer import (
     load_named_ways,
     load_pois,
     name_clusters,
+    rank_pois_for_cluster,
 )
 
 MakeCluster = Callable[..., Cluster]
@@ -71,3 +74,47 @@ def test_descriptor_follows_length(
 ) -> None:
     cluster = make_cluster("c", 106.7200).model_copy(update={"representative_length_m": length_m})
     assert generate_human_name(cluster, [], None) == expected
+
+
+def _pois(*rows: tuple[int, str, str, float, float]) -> gpd.GeoDataFrame:
+    return gpd.GeoDataFrame(
+        [
+            {
+                "osm_id": osm_id,
+                "osm_type": "node",
+                "name": name,
+                "category": category,
+                "geometry": Point(lon, lat),
+            }
+            for osm_id, name, category, lon, lat in rows
+        ],
+        geometry="geometry",
+        crs="EPSG:4326",
+    )
+
+
+def _named_ways() -> gpd.GeoDataFrame:
+    return gpd.GeoDataFrame(geometry=[], crs="EPSG:4326")
+
+
+def test_pois_about_90_metres_apart_are_both_kept(
+    settings: Settings, make_cluster: MakeCluster
+) -> None:
+    pois = _pois(
+        (1, "Park", "leisure=park", 106.6996, 10.8010),
+        (2, "Cafe", "amenity=cafe", 106.7004, 10.8010),
+    )
+    ranked, _ = rank_pois_for_cluster(make_cluster("c1", 106.7000), pois, _named_ways(), settings)
+    assert {p.name for p in ranked} == {"Park", "Cafe"}
+
+
+def test_pois_closer_than_min_poi_distance_are_duplicates(
+    settings: Settings, make_cluster: MakeCluster
+) -> None:
+    pois = _pois(
+        (1, "Park", "leisure=park", 106.6996, 10.8010),
+        (2, "Cafe", "amenity=cafe", 106.7004, 10.8010),
+        (3, "Cafe 2", "amenity=cafe", 106.70043, 10.8010),
+    )
+    ranked, _ = rank_pois_for_cluster(make_cluster("c1", 106.7000), pois, _named_ways(), settings)
+    assert [p.name for p in ranked] == ["Park", "Cafe"]
