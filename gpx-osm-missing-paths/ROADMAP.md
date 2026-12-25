@@ -29,7 +29,6 @@ Goal: surface more real missing ways from a personal GPX collection, with fewer 
 ## 5. Better input signal
 
 - Use timestamps from raw GPX (the parquet exports have none) to drop driving/cycling segments by speed.
-- Derive the GPS sanity bbox from `BOUNDARY_POLYGON` instead of a hardcoded Vietnam box.
 
 ## 6. Other cities
 

@@ -27,9 +27,9 @@ uv run python -c "import gpxpy; gpxpy.parse(open('gpx/bad_file.gpx').read())"
 ```
 
 Common causes: non-UTF-8 encoding (rare on modern devices), a `<trkseg>` with zero points, or
-GPS cold-start points reading `0,0` — reasoning why `gpx_processor.VIETNAM_BBOX` exists: bad
-fixes outside a generous Vietnam bounding box are dropped per-point rather than failing the
-segment.
+GPS cold-start points reading `0,0`. Points outside the bounding box of `BOUNDARY_POLYGON` plus
+1 degree on each side (`gpx_processor.SANITY_BBOX_MARGIN_DEG`) are dropped one by one rather
+than failing the segment. If the poly file does not exist, no points are dropped.
 
 ## Hundreds of clusters each with only one GPX
 

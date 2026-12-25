@@ -16,7 +16,7 @@ from shapely.geometry import LineString
 from shapely.geometry.base import BaseGeometry
 
 from gpx_osm_missing_paths.config import Settings
-from gpx_osm_missing_paths.models import GPXSegment
+from gpx_osm_missing_paths.models import BBox, GPXSegment
 from gpx_osm_missing_paths.utils import (
     geometry_bbox,
     haversine_m,
@@ -25,9 +25,11 @@ from gpx_osm_missing_paths.utils import (
     utm_epsg_for,
 )
 
-# Generous Vietnam bounding box; points outside are almost certainly bad fixes
-# (cold-start GPS jumps to 0,0 or another continent). Not a hard city boundary.
-VIETNAM_BBOX = (102.0, 8.0, 110.0, 24.0)
+# Added on every side of the boundary poly's bbox (1 degree of latitude is ~111 km).
+# Points beyond it are bad fixes (cold-start GPS jumps to 0,0) or runs in another region.
+# Generous on purpose: dropping points of a run that briefly leaves the city would join
+# its exit and re-entry points with a straight line that nobody walked.
+SANITY_BBOX_MARGIN_DEG = 1.0
 
 DUPLICATE_POINT_TOLERANCE_M = 0.5
 
@@ -60,7 +62,14 @@ def _read_text(path: Path) -> str:
     return path.read_text(encoding="utf-8", errors="replace")
 
 
-def _in_bbox(lon: float, lat: float, bbox: tuple[float, float, float, float]) -> bool:
+def _sanity_bbox(boundary: BaseGeometry) -> BBox:
+    """Bounding box of ``boundary`` grown by ``SANITY_BBOX_MARGIN_DEG`` on every side."""
+    minx, miny, maxx, maxy = geometry_bbox(boundary)
+    margin = SANITY_BBOX_MARGIN_DEG
+    return (minx - margin, miny - margin, maxx + margin, maxy + margin)
+
+
+def _in_bbox(lon: float, lat: float, bbox: BBox) -> bool:
     minx, miny, maxx, maxy = bbox
     return minx <= lon <= maxx and miny <= lat <= maxy
 
@@ -164,8 +173,7 @@ def _segments_from_points(
     settings: Settings,
 ) -> list[GPXSegment]:
     """Clean one ``<trkseg>``'s points and cut the result into street-sized chunks."""
-    valid = [(lon, lat, ts) for lon, lat, ts in points if _in_bbox(lon, lat, VIETNAM_BBOX)]
-    deduped = _dedupe_points(valid)
+    deduped = _dedupe_points(points)
     if len(deduped) < 2:
         return []
 
@@ -181,12 +189,14 @@ def _segments_from_points(
 
 
 def parse_gpx_file(
-    path: Path, gpx_dir: Path, settings: Settings
-) -> tuple[list[GPXSegment], int, int]:
+    path: Path, gpx_dir: Path, settings: Settings, sanity_bbox: BBox | None
+) -> tuple[list[GPXSegment], int, int, int]:
     """Parse one GPX file into cleaned segments.
 
-    Returns ``(segments, dropped_short, dropped_empty)``, counted per raw
-    ``<trkseg>`` (not per chunk). Any single track segment that fails to parse
+    Points outside ``sanity_bbox`` are dropped; ``None`` keeps every point.
+
+    Returns ``(segments, dropped_short, dropped_empty, dropped_outside)``, counted
+    per raw ``<trkseg>`` (not per chunk). Any single track segment that fails to parse
     or clean is skipped rather than failing the whole file (a tired runner's
     collection always has a few bad recordings).
     """
@@ -196,6 +206,7 @@ def parse_gpx_file(
     segments: list[GPXSegment] = []
     dropped_short = 0
     dropped_empty = 0
+    dropped_outside = 0
 
     for track_index, track in enumerate(gpx.tracks):
         for segment_index, trkseg in enumerate(track.segments):
@@ -206,6 +217,11 @@ def parse_gpx_file(
             if not points:
                 dropped_empty += 1
                 continue
+            if sanity_bbox is not None:
+                points = [p for p in points if _in_bbox(p[0], p[1], sanity_bbox)]
+                if not points:
+                    dropped_outside += 1
+                    continue
             chunk_segments = _segments_from_points(
                 points, path, original_file, track_index, segment_index, settings
             )
@@ -214,7 +230,7 @@ def parse_gpx_file(
                 continue
             segments.extend(chunk_segments)
 
-    return segments, dropped_short, dropped_empty
+    return segments, dropped_short, dropped_empty, dropped_outside
 
 
 def segments_to_geodataframe(segments: list[GPXSegment]) -> gpd.GeoDataFrame:
@@ -249,20 +265,22 @@ def process(settings: Settings) -> tuple[list[GPXSegment], ProcessSummary]:
 
     When ``boundary_polygon`` exists, segments whose midpoint lies outside the
     city are dropped so Hanoi (or other) runs never become "missing" against
-    an HCMC OSM clip.
+    an HCMC OSM clip. Points far outside its bbox are dropped first as bad fixes.
     """
     files = discover_gpx_files(settings.gpx_dir)
     summary = ProcessSummary(files_seen=len(files))
     all_segments: list[GPXSegment] = []
 
     city: BaseGeometry | None = None
+    sanity_bbox: BBox | None = None
     if settings.boundary_polygon.is_file():
         city = load_osmconvert_poly(settings.boundary_polygon)
+        sanity_bbox = _sanity_bbox(city)
 
     for path in files:
         try:
-            segments, dropped_short, dropped_empty = parse_gpx_file(
-                path, settings.gpx_dir, settings
+            segments, dropped_short, dropped_empty, dropped_outside = parse_gpx_file(
+                path, settings.gpx_dir, settings, sanity_bbox
             )
         except Exception:
             summary.files_failed += 1
@@ -278,6 +296,7 @@ def process(settings: Settings) -> tuple[list[GPXSegment], ProcessSummary]:
         all_segments.extend(segments)
         summary.segments_dropped_short += dropped_short
         summary.segments_dropped_empty += dropped_empty
+        summary.segments_dropped_outside_city += dropped_outside
 
     summary.segments_kept = len(all_segments)
     summary.total_km = sum(s.length_m for s in all_segments) / 1000.0

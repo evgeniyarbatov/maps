@@ -798,7 +798,7 @@ dev = [
 
 [[package]]
 name = "gpx-osm-missing-paths"
-version = "0.2.2"
+version = "0.2.3"
 source = { editable = "gpx-osm-missing-paths" }
 dependencies = [
     { name = "geopandas" },
