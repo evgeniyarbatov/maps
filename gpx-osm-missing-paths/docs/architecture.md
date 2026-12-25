@@ -98,6 +98,8 @@ Pydantic v2 models:
 ### 3. GPX Processing
 - Turn messy real-world GPX into clean LineStrings in EPSG:4326.
 - Project to local UTM only when meter-accurate buffering/length is needed.
+- **Bad fixes.** Points outside the bounding box of `BOUNDARY_POLYGON` plus a 1 degree margin
+  (e.g. GPS jumps to `0,0`) are dropped before the trace is cut into chunks.
 - **City clip.** Segments whose midpoint falls outside `BOUNDARY_POLYGON` are dropped so
   runs from another city (e.g. Hanoi GPX while mapping HCMC) never appear as "missing"
   against the wrong OSM extract.
