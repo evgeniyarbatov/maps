@@ -39,7 +39,7 @@ A group of segments believed to trace the same physical path.
 | `representative_length_m` | `float` | Length of `representative_line` specifically |
 | `bbox` | tuple | EPSG:4326 |
 | `source_files` | `list[str]` | Unique `original_file` values across members |
-| `osm_coverage_fraction` | `float \| None` | Set by `missing_filter.py` |
+| `osm_coverage_fraction` | `float \| None` | Set by `missing_filter.py`; length-weighted across all member segments |
 | `is_missing` | `bool \| None` | Set by `missing_filter.py`; product gate for `osm_extractor.py` |
 | `human_name` / `slug` | `str \| None` | Set by `namer.py`, missing clusters only |
 | `nearby_pois` | `list[POI]` | Set by `namer.py` |

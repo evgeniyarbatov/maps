@@ -8,7 +8,7 @@ import pytest
 from shapely.geometry import LineString
 
 from gpx_osm_missing_paths.config import Settings
-from gpx_osm_missing_paths.models import Cluster
+from gpx_osm_missing_paths.models import Cluster, GPXSegment
 from gpx_osm_missing_paths.utils import geometry_bbox, line_length_m
 
 # At this latitude 0.0001 degrees is about 11 m in both directions.
@@ -97,5 +97,30 @@ def make_cluster() -> Callable[..., Cluster]:
             is_missing=is_missing,
             created_at=datetime(2026, 1, 1, tzinfo=UTC),
         )
+
+    return _make
+
+
+@pytest.fixture
+def make_segments() -> Callable[..., list[GPXSegment]]:
+    """Factory for member segments; each follows its cluster's representative line."""
+
+    def _make(*clusters: Cluster) -> list[GPXSegment]:
+        return [
+            GPXSegment(
+                segment_id=segment_id,
+                source_file=Path(source_file),
+                original_file=source_file,
+                track_index=0,
+                segment_index=0,
+                chunk_index=0,
+                geometry=c.representative_line,
+                length_m=c.representative_length_m,
+                num_points=len(c.representative_line.coords),
+                bbox=c.bbox,
+            )
+            for c in clusters
+            for segment_id, source_file in zip(c.segment_ids, c.source_files, strict=True)
+        ]
 
     return _make

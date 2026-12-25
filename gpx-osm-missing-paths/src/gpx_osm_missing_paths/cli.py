@@ -155,11 +155,15 @@ def filter_missing() -> None:
     if not state_path.is_file():
         console.print("[yellow]No clusters_state.json — run `gpx-osm cluster` first.[/yellow]")
         raise typer.Exit(code=1)
+    if not (settings.output_dir / "segments.parquet").is_file():
+        console.print("[yellow]No output/segments.parquet — run `gpx-osm process` first.[/yellow]")
+        raise typer.Exit(code=1)
 
     pbf = settings.resolve_osm_pbf()
     clusters = load_clusters_state(state_path)
+    segments = load_segments(settings.output_dir)
     with console.status(f"[bold cyan]Checking coverage against {pbf.name}..."):
-        clusters, summary = run_filter_missing(settings, clusters)
+        clusters, summary = run_filter_missing(settings, clusters, segments)
 
     table = Table(title="Missing-path filter summary")
     table.add_column("Metric")

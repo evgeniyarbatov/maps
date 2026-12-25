@@ -122,7 +122,7 @@ Seed-based same-stretch matching (not transitive connected components):
 JOSM bundles further require `MIN_CLUSTER_TRACES` (default 2) and low OSM coverage.
 
 ### 5. Missing-path filter
-Compare cluster representative geometry to path-like highways in the **city** PBF. Only low-coverage clusters become JOSM bundles.
+Compare all member segments of each cluster, weighted by length, to path-like highways in the **city** PBF. Only low-coverage clusters become JOSM bundles.
 
 ### 6. POI-based Naming
 One-time export of named features from city PBF → `output/pois.*`. Rank by distance and importance; slugify for directories.
