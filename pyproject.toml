@@ -20,4 +20,4 @@ members = [
 
 [tool.vulture]
 ignore_decorators = ["@app.*", "@field_validator", "@field_serializer"]
-ignore_names = ["author_name", "model_config", "osm_id", "osm_type", "osm_url", "osrm_solved", "used_df"]
+ignore_names = ["_use_test_settings", "author_name", "model_config", "osm_id", "osm_type", "osm_url", "osrm_solved", "used_df"]
