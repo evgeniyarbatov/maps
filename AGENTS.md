@@ -48,5 +48,6 @@ Each top-level folder is an independent project. Work inside one folder; `cd <fo
 
 - Search for functions, files, settings and dependencies the change left unused, and delete them. Don't comment code out.
 - In the same commit, correct whatever the change made wrong in `README.md`, `docs/` and this file. Fix stale lines you come across.
+- Docs live next to the project, in `<folder>/docs/`. If the folder you change has a pipeline of several connected steps and nothing explains it, write `<folder>/docs/architecture.md` for a person who hasn't read the code: a diagram, the steps in order, where results are kept. Don't document one-off scripts.
 - If the project's purpose or audience changed, rewrite the opening of `README.md` and this file, and propose a new GitHub description.
 - Run the tests. The `upkeep` workflow also fails on broken doc links, documented `make` targets that don't exist, and unused Python code.
