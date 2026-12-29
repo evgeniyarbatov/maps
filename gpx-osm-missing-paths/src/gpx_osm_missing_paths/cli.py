@@ -15,6 +15,8 @@ from gpx_osm_missing_paths.missing_filter import filter_missing as run_filter_mi
 from gpx_osm_missing_paths.models import load_clusters_state
 from gpx_osm_missing_paths.namer import name_clusters as run_name
 from gpx_osm_missing_paths.osm_extractor import extract_clusters as run_extract
+from gpx_osm_missing_paths.triage import format_row
+from gpx_osm_missing_paths.triage import triage as run_triage
 
 app = typer.Typer(
     name="gpx-osm",
@@ -238,6 +240,31 @@ def extract() -> None:
     table.add_row("Bundles failed", str(summary.bundles_failed))
     console.print(table)
     console.print(f"[green]See {settings.clusters_dir}/[/green]")
+
+
+@app.command()
+def triage(
+    limit: int = typer.Option(15, "--limit", help="Most rows to print in each group"),
+) -> None:
+    """Rank missing clusters and separate the ones that only follow a main road."""
+    settings = get_settings()
+    state_path = settings.output_dir / CLUSTERS_STATE_NAME
+    if not state_path.is_file():
+        console.print("[yellow]No clusters_state.json — run `gpx-osm name` first.[/yellow]")
+        raise typer.Exit(code=1)
+
+    rows = run_triage(settings, load_clusters_state(state_path))
+    groups = {
+        "Candidates": [r for r in rows if not r.follows_road],
+        "Follow a main road": [r for r in rows if r.follows_road],
+    }
+    # Plain lines: Rich would wrap long slugs, which are also directory names.
+    for title, group in groups.items():
+        typer.echo(f"{title}: {len(group)}")
+        for row in group[:limit]:
+            typer.echo(f"  {format_row(row)}")
+        if len(group) > limit:
+            typer.echo(f"  ... {len(group) - limit} more")
 
 
 @app.command()

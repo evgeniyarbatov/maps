@@ -36,17 +36,18 @@ PATH_HIGHWAY_VALUES = {
 OSM_PATHS_CACHE_NAME = "osm_paths.parquet"
 
 
-class _PathWayHandler(osmium.SimpleHandler):
-    """Collects path-like ways as WGS84 LineStrings with their highway tag."""
+class _WayHandler(osmium.SimpleHandler):
+    """Collects ways with the given highway tags as WGS84 LineStrings."""
 
-    def __init__(self) -> None:
+    def __init__(self, highway_values: set[str]) -> None:
         super().__init__()
+        self._highway_values = highway_values
         self._wkbfab = osmium.geom.WKBFactory()
         self.rows: list[dict[str, object]] = []
 
     def way(self, w: osmium.osm.Way) -> None:
         highway = w.tags.get("highway")
-        if highway not in PATH_HIGHWAY_VALUES:
+        if highway not in self._highway_values:
             return
         try:
             wkb = self._wkbfab.create_linestring(w)
@@ -62,8 +63,9 @@ class _PathWayHandler(osmium.SimpleHandler):
         )
 
 
-def _extract_path_ways(pbf_path: Path) -> gpd.GeoDataFrame:
-    handler = _PathWayHandler()
+def extract_ways(pbf_path: Path, highway_values: set[str]) -> gpd.GeoDataFrame:
+    """Ways in the PBF whose ``highway`` tag is one of ``highway_values``."""
+    handler = _WayHandler(highway_values)
     handler.apply_file(str(pbf_path), locations=True)
     if not handler.rows:
         return gpd.GeoDataFrame(
@@ -79,7 +81,7 @@ def load_osm_paths(pbf_path: Path, output_dir: Path) -> gpd.GeoDataFrame:
     if cache_path.is_file() and cache_path.stat().st_mtime >= pbf_path.stat().st_mtime:
         return gpd.read_parquet(cache_path)
 
-    gdf = _extract_path_ways(pbf_path)
+    gdf = extract_ways(pbf_path, PATH_HIGHWAY_VALUES)
     gdf.to_parquet(cache_path)
     return gdf
 

@@ -20,7 +20,7 @@ CITY_OSM_PBF := $(OSM_DIR)/$(CITY).osm.pbf
 CITY_OSM := $(OSM_DIR)/$(CITY).osm
 
 .PHONY: help setup run country city osm-check \
-	gpx process cluster filter-missing name extract pipeline from-dir \
+	gpx process cluster filter-missing name extract triage pipeline from-dir \
 	test lint
 
 # Raw GPX source: the GeoParquet export repo set by GPX_DATA_REPO_URL in .env.
@@ -76,6 +76,9 @@ name: osm-check ## POI names for missing clusters
 
 extract: osm-check ## JOSM bundles (missing clusters only)
 	OSM_PBF_PATH=$(CITY_OSM_PBF) uv run gpx-osm extract
+
+triage: osm-check ## Rank missing clusters; flags the ones that follow a main road
+	@OSM_PBF_PATH=$(CITY_OSM_PBF) uv run gpx-osm triage
 
 pipeline: gpx city process cluster filter-missing name extract ## Full pipeline (fetch GPX + city clip + missing-path bundles)
 

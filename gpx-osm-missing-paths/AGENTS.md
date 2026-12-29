@@ -49,6 +49,7 @@ This file contains project-specific rules and context. **Always follow these whe
 - `missing_filter.py` — Coverage vs OSM ways; product gate for which clusters get bundles.
 - `namer.py` — POI loading (once), spatial queries, name generation logic.
 - `osm_extractor.py` — `osmium` extracts + buffer math + bundle writing (`cluster_meta.json`). Atomic writes preferred.
+- `triage.py` — Ranks missing clusters and flags those that follow a main road. Used by the `/triage-paths` skill.
 - `cli.py` — Typer commands only. Thin orchestration + pretty printing.
 - `utils.py` — Small pure helpers (haversine, slugify, UTM zone guess, etc.).
 - `Makefile` — `gpx` / `country` / `city` / pipeline; includes `../make/osm-country.mk`.

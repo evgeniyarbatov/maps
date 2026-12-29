@@ -80,6 +80,9 @@ class Settings(BaseSettings):
 
     existing_path_match_buffer_m: float = 12.0
     missing_coverage_threshold: float = 0.45
+    # Triage: main roads are wide and mapped as one centre line, so allow more than GPS noise.
+    main_road_match_buffer_m: float = 20.0
+    main_road_match_fraction: float = 0.7
 
     @field_validator(
         "osm_cache_dir",

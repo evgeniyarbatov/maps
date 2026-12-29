@@ -26,6 +26,7 @@ def _use_test_settings(settings: Settings, monkeypatch: pytest.MonkeyPatch) -> N
         ("filter-missing", "gpx-osm cluster"),
         ("name", "gpx-osm filter-missing"),
         ("extract", "gpx-osm name"),
+        ("triage", "gpx-osm name"),
     ],
 )
 def test_step_without_input_fails_with_hint(command: str, message: str) -> None:

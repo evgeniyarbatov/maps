@@ -90,6 +90,9 @@ All three live in `.env` (see `docs/usage.md`) and take effect on the next
 
 ## Known limitations
 
+- Main roads (`tertiary` and up) are not in the comparison set, so a run along one is reported as
+  missing. It may be a real missing sidewalk, so the filter keeps it; `make triage` lists these
+  separately. `MAIN_ROAD_MATCH_BUFFER_M` (20) and `MAIN_ROAD_MATCH_FRACTION` (0.7) tune that check.
 - Coverage is computed against the **representative line only** (the single longest member
   segment), not every trace in the cluster. A representative that happens to run along an
   already-mapped section while the rest of the cluster covers new ground can under-report

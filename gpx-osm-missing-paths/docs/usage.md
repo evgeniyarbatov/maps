@@ -12,6 +12,7 @@ All commands run via `uv run gpx-osm <command>`, or the matching `make <target>`
 | `gpx-osm filter-missing` | `make filter-missing` | Keep clusters poorly covered by OSM → `$OUTPUT_DIR/clusters_missing.geojson` |
 | `gpx-osm name` | `make name` | POI-based human names for missing clusters → `$OUTPUT_DIR/named_clusters.geojson` |
 | `gpx-osm extract` | `make extract` | Write `$CLUSTERS_DIR/{slug}/` JOSM bundles |
+| `gpx-osm triage` | `make triage` | Rank missing clusters for mapping and flag those that follow a main road |
 | `gpx-osm pipeline` | `make pipeline` | `city` clip, then all of the above in order |
 | — | `make from-dir GPX_DIR=<dir>` | `setup`, `country`, `city`, then `process` → `extract` on your own GPX folder (no GPX fetch) |
 | `gpx-osm osm-paths` | — | Print resolved country/city/active OSM PBF paths (debug) |
