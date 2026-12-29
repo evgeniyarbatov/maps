@@ -32,6 +32,16 @@ warn_unused_ignores = true
 
 [dependency-groups]
 dev = [
+    "coverage>=7.10",
     "mypy>=2.3.0",
     "ruff>=0.15.21",
 ]
+
+[tool.coverage.run]
+source = ["scripts"]
+branch = true
+
+# Raise fail_under as tests are added; never lower it.
+[tool.coverage.report]
+show_missing = true
+fail_under = 42

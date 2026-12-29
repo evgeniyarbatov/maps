@@ -25,7 +25,8 @@ run: setup
 	cd $(SITE_DIR) && npm run dev
 
 test: setup
-	@$(PYTHON) -m unittest discover -s tests
+	@uv run coverage run -m unittest discover -s tests
+	@uv run coverage report
 	cd $(SITE_DIR) && npm run test
 
 help:

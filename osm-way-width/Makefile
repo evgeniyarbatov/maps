@@ -51,7 +51,8 @@ segments: setup
 	@$(PYTHON) scripts/segment_way_width.py $(OSM_DIR)/way.osm $(POLYLINE_DIR) $(WIDTH_SEGMENTS) $(WIDTH_SEGMENTS_PNG) $(SEGMENT_LENGTH)
 
 test: setup
-	@$(PYTHON) -m unittest discover -s tests
+	@uv run coverage run -m unittest discover -s tests
+	@uv run coverage report
 
 # Entry point: full pipeline (assumes `make country` was already run once).
 # area -> way -> segments, using the WAY_ID/BOUNDARY_POLY defaults in this Makefile.

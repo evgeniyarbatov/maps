@@ -41,7 +41,8 @@ lock:
 	@uv lock
 
 test: setup
-	@PYTHONPATH=$(SCRIPTS_DIR) uv run python -m unittest discover -s tests -p 'test_*.py' -v
+	@PYTHONPATH=$(SCRIPTS_DIR) uv run coverage run -m unittest discover -s tests -p 'test_*.py' -v
+	@uv run coverage report
 
 extract-osm: setup brew-deps country
 	@cd $(SCRIPTS_DIR) && PYTHONUNBUFFERED=1 uv run python extract_osm.py

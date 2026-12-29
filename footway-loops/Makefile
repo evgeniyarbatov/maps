@@ -26,7 +26,8 @@ lock:
 	@uv lock
 
 test: setup
-	@$(PYTHON) -m unittest discover -s tests
+	@uv run coverage run -m unittest discover -s tests
+	@uv run coverage report
 
 run: setup country
 	@$(PYTHON) scripts/find_loops.py --pbf $(OSM_DIR)/$(COUNTRY_OSM_FILE) --location $(LOCATION) --radius $(RADIUS) --target $(TARGET) --epsilon $(EPSILON) --out-dir $(DATA_DIR)

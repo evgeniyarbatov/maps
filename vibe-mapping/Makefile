@@ -67,7 +67,8 @@ tools:
 	@command -v osmium >/dev/null || brew install osmium-tool
 
 test: setup
-	@uv run python -m unittest discover -s tests -p 'test_*.py'
+	@uv run coverage run -m unittest discover -s tests -p 'test_*.py'
+	@uv run coverage report
 
 area-poly: setup
 	@mkdir -p $(RUN_DIR)

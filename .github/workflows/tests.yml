@@ -3,10 +3,10 @@ name: tests
 on:
   push:
     branches: [main]
-    paths: ["gpx-courses/**", "gpx-osm-missing-paths/**", "pyproject.toml", "uv.lock", ".github/workflows/tests.yml"]
+    paths: ["gpx-courses/**", "gpx-osm-missing-paths/**", "footway-loops/**", "osm-way-width/**", "osm-waypoints/**", "photo-map/**", "vibe-mapping/**", "pyproject.toml", "uv.lock", ".github/workflows/tests.yml"]
   pull_request:
     branches: [main]
-    paths: ["gpx-courses/**", "gpx-osm-missing-paths/**", "pyproject.toml", "uv.lock", ".github/workflows/tests.yml"]
+    paths: ["gpx-courses/**", "gpx-osm-missing-paths/**", "footway-loops/**", "osm-way-width/**", "osm-waypoints/**", "photo-map/**", "vibe-mapping/**", "pyproject.toml", "uv.lock", ".github/workflows/tests.yml"]
 
 jobs:
   gpx-courses:
@@ -20,7 +20,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: uv sync --frozen
-      - run: uv run --frozen python -m unittest discover -s tests -p "test_*.py" -v
+      - run: uv run --frozen coverage run -m unittest discover -s tests -p "test_*.py" -v
+      - run: uv run --frozen coverage report
 
   gpx-osm-missing-paths:
     runs-on: ubuntu-latest
@@ -35,3 +36,20 @@ jobs:
       - run: pip install -e ".[dev]"
       - run: ruff check src tests
       - run: pytest
+
+  projects:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [footway-loops, osm-way-width, osm-waypoints, photo-map, vibe-mapping]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        if: matrix.project == 'photo-map'
+        with:
+          node-version: 22
+      - run: make -C ${{ matrix.project }} test

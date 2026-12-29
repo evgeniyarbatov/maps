@@ -20,3 +20,17 @@ ignore = ["E501", "S101", "S603", "S607"]
 
 [tool.ruff.format]
 quote-style = "double"
+
+[dependency-groups]
+dev = [
+    "coverage>=7.10",
+]
+
+[tool.coverage.run]
+source = ["scripts"]
+branch = true
+
+# Raise fail_under as tests are added; never lower it.
+[tool.coverage.report]
+show_missing = true
+fail_under = 75

@@ -37,7 +37,8 @@ lock:
 	@uv lock
 
 test: setup
-	@uv run python -m unittest discover -s tests -p "test_*.py" -v
+	@uv run coverage run -m unittest discover -s tests -p "test_*.py" -v
+	@uv run coverage report
 
 clean-data:
 	@[ -d "$(DATA_DIR)" ] && find $(DATA_DIR) -mindepth 1 -delete || true
