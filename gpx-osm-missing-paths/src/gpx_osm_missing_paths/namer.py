@@ -195,13 +195,17 @@ def rank_pois_for_cluster(
     candidates.sort(key=lambda p: p.importance / (1.0 + (p.distance_m or 0.0)), reverse=True)
 
     selected: list[POI] = []
+    selected_utm: list[Point] = []
     for candidate in candidates:
+        x, y = to_utm.transform(candidate.geometry.x, candidate.geometry.y)
+        candidate_utm = Point(x, y)
         if any(
-            candidate.geometry.distance(chosen.geometry) < settings.min_poi_distance_m
-            for chosen in selected
+            candidate_utm.distance(chosen_utm) < settings.min_poi_distance_m
+            for chosen_utm in selected_utm
         ):
             continue
         selected.append(candidate)
+        selected_utm.append(candidate_utm)
         if len(selected) >= 3:
             break
 
